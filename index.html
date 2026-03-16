@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calculadora Recibo de Agua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --agua: #0077B6;
+  --agua-light: #E8F4FD;
+  --agua-dark: #023E8A;
+  --teresa-bg: #E8F5E9;
+  --teresa: #2E7D32;
+  --maria-bg: #FFF3E0;
+  --maria: #E65100;
+  --gris: #F5F5F5;
+  --texto: #1A1A2E;
+  --sombra: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(160deg, #E3F2FD 0%, #BBDEFB 30%, #E8F5E9 100%);
+  min-height: 100vh;
+  color: var(--texto);
+  padding: 16px;
+  padding-bottom: 40px;
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  padding: 24px 0 16px;
+}
+
+.header .icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--agua-dark);
+  line-height: 1.2;
+}
+
+.header p {
+  font-size: 16px;
+  color: #555;
+  margin-top: 6px;
+}
+
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--sombra);
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-title .emoji {
+  font-size: 28px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 6px;
+}
+
+.field input {
+  width: 100%;
+  padding: 16px 18px;
+  font-size: 22px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  border: 3px solid #DDD;
+  border-radius: 14px;
+  background: var(--gris);
+  color: var(--texto);
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--agua);
+  background: var(--agua-light);
+}
+
+.field .hint {
+  font-size: 13px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.btn-calcular {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  font-size: 22px;
+  font-weight: 800;
+  font-family: 'Nunito', sans-serif;
+  color: white;
+  background: linear-gradient(135deg, var(--agua) 0%, var(--agua-dark) 100%);
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 20px rgba(0,119,182,0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-calcular:active {
+  transform: scale(0.97);
+  box-shadow: 0 3px 10px rgba(0,119,182,0.3);
+}
+
+.resultados { display: none; }
+.resultados.visible { display: block; }
+
+.resultado-card {
+  border-radius: 20px;
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--sombra);
+}
+
+.resultado-card.teresa {
+  background: var(--teresa-bg);
+  border-left: 6px solid var(--teresa);
+}
+
+.resultado-card.maria {
+  background: var(--maria-bg);
+  border-left: 6px solid var(--maria);
+}
+
+.resultado-nombre {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.resultado-card.teresa .resultado-nombre { color: var(--teresa); }
+.resultado-card.maria .resultado-nombre { color: var(--maria); }
+
+.resultado-linea {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 17px;
+  border-bottom: 1px dashed rgba(0,0,0,0.1);
+}
+
+.resultado-linea:last-child { border-bottom: none; }
+
+.resultado-linea .concepto { color: #555; }
+
+.resultado-linea .valor {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.resultado-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.7);
+}
+
+.resultado-total .label {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.resultado-total .monto {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.resultado-card.teresa .resultado-total .monto { color: var(--teresa); }
+.resultado-card.maria .resultado-total .monto { color: var(--maria); }
+
+.total-general {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--sombra);
+  margin-bottom: 16px;
+}
+
+.total-general .label {
+  font-size: 15px;
+  color: #888;
+  font-weight: 600;
+}
+
+.total-general .monto {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--agua-dark);
+}
+
+.footer {
+  text-align: center;
+  padding: 16px;
+  font-size: 13px;
+  color: #999;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.resultados.visible .resultado-card,
+.resultados.visible .total-general {
+  animation: slideUp 0.4s ease forwards;
+}
+
+.resultados.visible .resultado-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.resultados.visible .total-general {
+  animation-delay: 0.2s;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="icon">💧</div>
+    <h1>Recibo de Agua</h1>
+    <p>Escriba los valores del recibo</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="emoji">🧾</span>
+      Valores del recibo
+    </div>
+
+    <div class="field">
+      <label>Acueducto</label>
+      <input type="tel" id="acueducto" inputmode="numeric" placeholder="Ej: 90906">
+    </div>
+
+    <div class="field">
+      <label>Alcantarillado</label>
+      <input type="tel" id="alcantarillado" inputmode="numeric" placeholder="Ej: 89524">
+    </div>
+
+    <div class="field">
+      <label>Otros cobros (descuento)</label>
+      <input type="tel" id="otros" inputmode="numeric" placeholder="Ej: 26386">
+      <div class="hint">Este valor se resta del total de agua</div>
+    </div>
+
+    <div class="field">
+      <label>Aseo</label>
+      <input type="tel" id="aseo" inputmode="numeric" placeholder="Ej: 138220">
+    </div>
+  </div>
+
+  <button class="btn-calcular" onclick="calcular()">
+    ✨ Calcular
+  </button>
+
+  <div class="resultados" id="resultados">
+    <div class="resultado-card teresa">
+      <div class="resultado-nombre">🏠 Teresa (3 cabezas)</div>
+      <div class="resultado-linea">
+        <span class="concepto">Agua</span>
+        <span class="valor" id="teresa-agua">$0</span>
+      </div>
+      <div class="resultado-linea">
+        <span class="concepto">Aseo (70%)</span>
+        <span class="valor" id="teresa-aseo">$0</span>
+      </div>
+      <div class="resultado-total">
+        <span class="label">Total a pagar</span>
+        <span class="monto" id="teresa-total">$0</span>
+      </div>
+    </div>
+
+    <div class="resultado-card maria">
+      <div class="resultado-nombre">🏡 María (4 cabezas)</div>
+      <div class="resultado-linea">
+        <span class="concepto">Agua</span>
+        <span class="valor" id="maria-agua">$0</span>
+      </div>
+      <div class="resultado-linea">
+        <span class="concepto">Aseo (30%)</span>
+        <span class="valor" id="maria-aseo">$0</span>
+      </div>
+      <div class="resultado-total">
+        <span class="label">Total a pagar</span>
+        <span class="monto" id="maria-total">$0</span>
+      </div>
+    </div>
+
+    <div class="total-general">
+      <div class="label">Suma total (verificación)</div>
+      <div class="monto" id="verificacion">$0</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Teresa: esposo + ella + local (3)<br>
+    María: ella + esposo + hija1 + hija2 (4)
+  </div>
+</div>
+
+<script>
+function formatCOP(n) {
+  return '$' + Math.round(n).toLocaleString('es-CO');
+}
+
+function limpiar(val) {
+  return Number(val.replace(/[^0-9]/g, '')) || 0;
+}
+
+function calcular() {
+  var acueducto = limpiar(document.getElementById('acueducto').value);
+  var alcantarillado = limpiar(document.getElementById('alcantarillado').value);
+  var otros = limpiar(document.getElementById('otros').value);
+  var aseo = limpiar(document.getElementById('aseo').value);
+
+  var baseAgua = acueducto + alcantarillado - otros;
+  if (baseAgua < 0) baseAgua = 0;
+
+  var teresaAgua = baseAgua * (3 / 7);
+  var teresaAseo = aseo * 0.70;
+  var teresaTotal = teresaAgua + teresaAseo;
+
+  var mariaAgua = baseAgua * (4 / 7);
+  var mariaAseo = aseo * 0.30;
+  var mariaTotal = mariaAgua + mariaAseo;
+
+  document.getElementById('teresa-agua').textContent = formatCOP(teresaAgua);
+  document.getElementById('teresa-aseo').textContent = formatCOP(teresaAseo);
+  document.getElementById('teresa-total').textContent = formatCOP(teresaTotal);
+
+  document.getElementById('maria-agua').textContent = formatCOP(mariaAgua);
+  document.getElementById('maria-aseo').textContent = formatCOP(mariaAseo);
+  document.getElementById('maria-total').textContent = formatCOP(mariaTotal);
+
+  document.getElementById('verificacion').textContent = formatCOP(teresaTotal + mariaTotal);
+
+  var res = document.getElementById('resultados');
+  res.classList.remove('visible');
+  void res.offsetWidth;
+  res.classList.add('visible');
+  
+  setTimeout(function() {
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+document.querySelectorAll('input').forEach(function(input) {
+  input.addEventListener('input', function() {
+    var val = this.value.replace(/[^0-9]/g, '');
+    if (val) {
+      this.value = Number(val).toLocaleString('es-CO');
+    } else {
+      this.value = '';
+    }
+  });
+});
+</script>
+
+</body>
+</html>
